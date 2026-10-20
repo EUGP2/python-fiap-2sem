@@ -14,10 +14,10 @@ def consultar_cep(cep):
         dados = resposta.json()
     except requests.exceptions.Timeout:
         return False, "A consulta de CEP demorou demais. Tente novamente.", 504
-    except requests.exceptions.RequestException:
-        return False, "Não foi possível acessar o serviço de CEP. Tente novamente.", 502
     except ValueError:
         return False, "O serviço de CEP retornou uma resposta inválida.", 502
+    except requests.exceptions.RequestException:
+        return False, "Não foi possível acessar o serviço de CEP. Tente novamente.", 502
 
     if not isinstance(dados, dict):
         return False, "O serviço de CEP retornou uma resposta inválida.", 502

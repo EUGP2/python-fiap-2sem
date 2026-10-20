@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from requests.exceptions import ConnectionError, HTTPError, Timeout
+from requests.exceptions import ConnectionError, HTTPError, JSONDecodeError, Timeout
 
 from eventtech.services.EnderecoAPI import consultar_cep
 
@@ -74,6 +74,11 @@ class ConsultaCEPTest(unittest.TestCase):
 
     def test_json_invalido(self):
         self.resposta.json.side_effect = ValueError("JSON inválido")
+        self.assertEqual(consultar_cep("01001000"),
+                         (False, "O serviço de CEP retornou uma resposta inválida.", 502))
+
+    def test_json_invalido_com_excecao_do_requests(self):
+        self.resposta.json.side_effect = JSONDecodeError("JSON inválido", "<html>", 0)
         self.assertEqual(consultar_cep("01001000"),
                          (False, "O serviço de CEP retornou uma resposta inválida.", 502))
 

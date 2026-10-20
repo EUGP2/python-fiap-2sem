@@ -5,6 +5,29 @@ class EventoDAO:
     def __init__(self, banco=None):
         self.banco = banco if banco is not None else ConnectionFactory.ConnectionFactory()
 
+    def _desfazer_transacao(self, conexao):
+        if conexao is not None:
+            try:
+                conexao.rollback()
+            except oracledb.Error:
+                # Uma conexao perdida nao deve substituir a mensagem da operacao.
+                pass
+
+    def _fechar_recursos(self, cursor, conexao):
+        try:
+            if cursor is not None:
+                try:
+                    cursor.close()
+                except oracledb.Error:
+                    pass
+        finally:
+            # Tenta fechar a conexao mesmo quando o cursor falha.
+            if conexao is not None:
+                try:
+                    conexao.close()
+                except oracledb.Error:
+                    pass
+
     def incluir(self, evento):
         conn = None
         cursor = None
@@ -55,17 +78,13 @@ class EventoDAO:
             conn.commit()
             return True, "Evento cadastrado com sucesso!"
         except (oracledb.Error, ValueError) as erro:
-            if conn:
-                conn.rollback()
+            self._desfazer_transacao(conn)
             detalhe = erro.args[0] if erro.args else None
             if getattr(detalhe, "code", None) == 1:
                 return False, "Já existe um evento com esse ID."
             return False, "Não foi possível cadastrar o evento. Tente novamente."
         finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
+            self._fechar_recursos(cursor, conn)
 
     def listar_eventos(self):
         conn = None
@@ -94,10 +113,7 @@ class EventoDAO:
         except (oracledb.Error, ValueError):
             return False, "Não foi possível listar os eventos. Tente novamente."
         finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
+            self._fechar_recursos(cursor, conn)
 
     def buscar_evento_por_id(self, id_evento):
         conn = None
@@ -139,10 +155,7 @@ class EventoDAO:
         except (oracledb.Error, ValueError):
             return False, "Não foi possível consultar o evento. Tente novamente."
         finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
+            self._fechar_recursos(cursor, conn)
 
     def alterar_evento(self, evento):
         conn = None
@@ -182,14 +195,10 @@ class EventoDAO:
                 return False, "Evento não encontrado."
             return True, "Evento alterado com sucesso!"
         except (oracledb.Error, ValueError):
-            if conn:
-                conn.rollback()
+            self._desfazer_transacao(conn)
             return False, "Não foi possível alterar o evento. Tente novamente."
         finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
+            self._fechar_recursos(cursor, conn)
 
     def excluir_evento(self, id_evento):
         conn = None
@@ -208,11 +217,7 @@ class EventoDAO:
                 return True, "Evento excluído com sucesso!"
             return False, "Evento não encontrado."
         except (oracledb.Error, ValueError):
-            if conn:
-                conn.rollback()
+            self._desfazer_transacao(conn)
             return False, "Não foi possível excluir o evento. Tente novamente."
         finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
+            self._fechar_recursos(cursor, conn)

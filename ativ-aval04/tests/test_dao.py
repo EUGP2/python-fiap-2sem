@@ -23,6 +23,10 @@ class TestEventoDAO(unittest.TestCase):
         self.cursor.close.assert_called_once()
         self.conexao.close.assert_called_once()
 
+    def operacoes(self):
+        return (("incluir", self.evento), ("alterar_evento", self.evento),
+                ("excluir_evento", 1), ("buscar_evento_por_id", 1), ("listar_eventos", None))
+
     def test_escritas_usam_binds_commit_e_fechamento(self):
         for metodo, argumento in (("incluir", self.evento), ("alterar_evento", self.evento), ("excluir_evento", 1)):
             with self.subTest(metodo=metodo):
@@ -93,6 +97,110 @@ class TestEventoDAO(unittest.TestCase):
                 resultado = chamada(argumento) if argumento is not None else chamada()
                 self.assertFalse(resultado[0])
                 self.assertNotIn("configuração privada", resultado[1])
+
+    def test_falha_rollback_preserva_a_mensagem_da_operacao(self):
+        for metodo, argumento in self.operacoes()[:3]:
+            with self.subTest(metodo=metodo):
+                self.setUp()
+                self.cursor.execute.side_effect = oracledb.DatabaseError("falha SQL")
+                self.conexao.rollback.side_effect = oracledb.DatabaseError("falha rollback")
+                sucesso, mensagem = getattr(self.dao, metodo)(argumento)
+                self.assertFalse(sucesso)
+                self.assertIn("Não foi possível", mensagem)
+                self.conexao.rollback.assert_called_once()
+                self.conexao.commit.assert_not_called()
+                self.conferir_fechamento()
+
+    def test_falhas_fechamento_nao_alteram_sucesso_confirmado(self):
+        for metodo, argumento in self.operacoes():
+            for falha_cursor, falha_conexao in ((True, False), (False, True), (True, True)):
+                with self.subTest(metodo=metodo, cursor=falha_cursor, conexao=falha_conexao):
+                    self.setUp()
+                    registro = tuple(vars(self.evento).values())
+                    self.cursor.fetchall.return_value = [registro]
+                    self.cursor.fetchone.return_value = registro
+                    if falha_cursor:
+                        self.cursor.close.side_effect = oracledb.DatabaseError("falha cursor")
+                    if falha_conexao:
+                        self.conexao.close.side_effect = oracledb.DatabaseError("falha conexao")
+                    chamada = getattr(self.dao, metodo)
+                    resultado = chamada(argumento) if argumento is not None else chamada()
+                    self.assertTrue(resultado[0])
+                    if metodo in ("incluir", "alterar_evento", "excluir_evento"):
+                        self.conexao.commit.assert_called_once()
+                    else:
+                        self.conexao.commit.assert_not_called()
+                    self.conexao.rollback.assert_not_called()
+                    self.conferir_fechamento()
+
+    def test_falhas_fechamento_nao_mascaram_erro_da_operacao(self):
+        for metodo, argumento in self.operacoes():
+            with self.subTest(metodo=metodo):
+                self.setUp()
+                self.cursor.execute.side_effect = oracledb.DatabaseError("falha SQL")
+                self.cursor.close.side_effect = oracledb.DatabaseError("falha cursor")
+                self.conexao.close.side_effect = oracledb.DatabaseError("falha conexao")
+                self.conexao.rollback.side_effect = oracledb.DatabaseError("falha rollback")
+                chamada = getattr(self.dao, metodo)
+                sucesso, mensagem = chamada(argumento) if argumento is not None else chamada()
+                self.assertFalse(sucesso)
+                self.assertIn("Não foi possível", mensagem)
+                self.conexao.commit.assert_not_called()
+                if metodo in ("incluir", "alterar_evento", "excluir_evento"):
+                    self.conexao.rollback.assert_called_once()
+                self.conferir_fechamento()
+
+    def test_commit_com_falha_nao_informa_sucesso(self):
+        for metodo, argumento in self.operacoes()[:3]:
+            for falha_rollback in (False, True):
+                with self.subTest(metodo=metodo, rollback=falha_rollback):
+                    self.setUp()
+                    self.conexao.commit.side_effect = oracledb.DatabaseError("falha commit")
+                    if falha_rollback:
+                        self.conexao.rollback.side_effect = oracledb.DatabaseError("falha rollback")
+                    sucesso, mensagem = getattr(self.dao, metodo)(argumento)
+                    self.assertFalse(sucesso)
+                    self.assertIn("Não foi possível", mensagem)
+                    self.conexao.commit.assert_called_once()
+                    self.conexao.rollback.assert_called_once()
+                    self.conferir_fechamento()
+
+    def test_conexao_ausente_nao_tenta_rollback_ou_fechamento(self):
+        for metodo, argumento in self.operacoes():
+            with self.subTest(metodo=metodo):
+                self.setUp()
+                self.banco.conectar.side_effect = oracledb.DatabaseError("sem conexao")
+                chamada = getattr(self.dao, metodo)
+                resultado = chamada(argumento) if argumento is not None else chamada()
+                self.assertFalse(resultado[0])
+                self.conexao.rollback.assert_not_called()
+                self.cursor.close.assert_not_called()
+                self.conexao.close.assert_not_called()
+
+    def test_falha_criar_cursor_ainda_fecha_conexao(self):
+        for metodo, argumento in self.operacoes():
+            with self.subTest(metodo=metodo):
+                self.setUp()
+                self.conexao.cursor.side_effect = oracledb.DatabaseError("sem cursor")
+                self.conexao.close.side_effect = oracledb.DatabaseError("falha conexao")
+                chamada = getattr(self.dao, metodo)
+                resultado = chamada(argumento) if argumento is not None else chamada()
+                self.assertFalse(resultado[0])
+                self.cursor.close.assert_not_called()
+                self.conexao.close.assert_called_once()
+
+    def test_erro_programacao_no_cursor_nao_e_ocultado_e_fecha_conexao(self):
+        self.cursor.close.side_effect = RuntimeError("erro de programacao no cursor")
+        with self.assertRaisesRegex(RuntimeError, "erro de programacao no cursor"):
+            self.dao.listar_eventos()
+        self.conferir_fechamento()
+
+    def test_erro_programacao_no_rollback_nao_e_ocultado(self):
+        self.cursor.execute.side_effect = oracledb.DatabaseError("falha SQL")
+        self.conexao.rollback.side_effect = RuntimeError("erro de programacao no rollback")
+        with self.assertRaisesRegex(RuntimeError, "erro de programacao no rollback"):
+            self.dao.incluir(self.evento)
+        self.conferir_fechamento()
 
 
 if __name__ == "__main__":
