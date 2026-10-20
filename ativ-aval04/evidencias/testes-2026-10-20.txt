@@ -1,0 +1,38 @@
+test_cep_geral_aceita_logradouro_e_bairro_vazios (test_cep.ConsultaCEPTest.test_cep_geral_aceita_logradouro_e_bairro_vazios) ... ok
+test_cep_nao_encontrado (test_cep.ConsultaCEPTest.test_cep_nao_encontrado) ... ok
+test_dados_malformados (test_cep.ConsultaCEPTest.test_dados_malformados) ... ok
+test_erro_http (test_cep.ConsultaCEPTest.test_erro_http) ... ok
+test_formatos_invalidos_nao_fazem_requisicao (test_cep.ConsultaCEPTest.test_formatos_invalidos_nao_fazem_requisicao) ... ok
+test_json_invalido (test_cep.ConsultaCEPTest.test_json_invalido) ... ok
+test_json_invalido_com_excecao_do_requests (test_cep.ConsultaCEPTest.test_json_invalido_com_excecao_do_requests) ... ok
+test_sucesso_com_e_sem_hifen (test_cep.ConsultaCEPTest.test_sucesso_com_e_sem_hifen) ... ok
+test_timeout_e_erro_de_conexao (test_cep.ConsultaCEPTest.test_timeout_e_erro_de_conexao) ... ok
+test_commit_com_falha_nao_informa_sucesso (test_dao.TestEventoDAO.test_commit_com_falha_nao_informa_sucesso) ... ok
+test_conexao_ausente_nao_tenta_rollback_ou_fechamento (test_dao.TestEventoDAO.test_conexao_ausente_nao_tenta_rollback_ou_fechamento) ... ok
+test_consultas_fecham_recursos_e_distinguem_ausencia (test_dao.TestEventoDAO.test_consultas_fecham_recursos_e_distinguem_ausencia) ... ok
+test_duplicado_rollback_sem_expor_detalhe_oracle (test_dao.TestEventoDAO.test_duplicado_rollback_sem_expor_detalhe_oracle) ... ok
+test_erro_programacao_no_cursor_nao_e_ocultado_e_fecha_conexao (test_dao.TestEventoDAO.test_erro_programacao_no_cursor_nao_e_ocultado_e_fecha_conexao) ... ok
+test_erro_programacao_no_rollback_nao_e_ocultado (test_dao.TestEventoDAO.test_erro_programacao_no_rollback_nao_e_ocultado) ... ok
+test_erros_oracle_e_configuracao_sao_tratados (test_dao.TestEventoDAO.test_erros_oracle_e_configuracao_sao_tratados) ... ok
+test_escritas_usam_binds_commit_e_fechamento (test_dao.TestEventoDAO.test_escritas_usam_binds_commit_e_fechamento) ... ok
+test_falha_criar_cursor_ainda_fecha_conexao (test_dao.TestEventoDAO.test_falha_criar_cursor_ainda_fecha_conexao) ... ok
+test_falha_rollback_preserva_a_mensagem_da_operacao (test_dao.TestEventoDAO.test_falha_rollback_preserva_a_mensagem_da_operacao) ... ok
+test_falhas_fechamento_nao_alteram_sucesso_confirmado (test_dao.TestEventoDAO.test_falhas_fechamento_nao_alteram_sucesso_confirmado) ... ok
+test_falhas_fechamento_nao_mascaram_erro_da_operacao (test_dao.TestEventoDAO.test_falhas_fechamento_nao_mascaram_erro_da_operacao) ... ok
+test_rowcount_zero_nao_informa_sucesso (test_dao.TestEventoDAO.test_rowcount_zero_nao_informa_sucesso) ... ok
+test_01_cadastrar_tres_e_listar (test_eventtech.TestEventTech.test_01_cadastrar_tres_e_listar) ... ok
+test_02_id_duplicado_preserva_formulario (test_eventtech.TestEventTech.test_02_id_duplicado_preserva_formulario) ... ok
+test_03_validacao_preserva_dados_e_rejeita_limites (test_eventtech.TestEventTech.test_03_validacao_preserva_dados_e_rejeita_limites) ... ok
+test_04_alteracao_ignora_id_e_data_cadastro_forjados (test_eventtech.TestEventTech.test_04_alteracao_ignora_id_e_data_cadastro_forjados) ... ok
+test_05_consulta_existente_inexistente_e_id_invalido (test_eventtech.TestEventTech.test_05_consulta_existente_inexistente_e_id_invalido) ... ok
+test_06_exclusao_confirmada_remove_registro (test_eventtech.TestEventTech.test_06_exclusao_confirmada_remove_registro) ... ok
+test_07_get_cancelamento_e_csrf_nao_excluem (test_eventtech.TestEventTech.test_07_get_cancelamento_e_csrf_nao_excluem) ... ok
+test_08_api_e_exportacoes_refletem_alteracao (test_eventtech.TestEventTech.test_08_api_e_exportacoes_refletem_alteracao) ... ok
+test_09_lista_e_exportacoes_vazias (test_eventtech.TestEventTech.test_09_lista_e_exportacoes_vazias) ... ok
+test_10_falhas_banco_e_api_sao_mostradas (test_eventtech.TestEventTech.test_10_falhas_banco_e_api_sao_mostradas) ... ok
+test_11_campos_html_sao_escapados (test_eventtech.TestEventTech.test_11_campos_html_sao_escapados) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.185s
+
+OK

@@ -103,3 +103,39 @@ downloads no navegador com dados fictícios, no computador e em largura de celul
 A consulta pública real de CEP retornou HTTP 200 e preencheu o local do evento.
 O Oracle real e a existência da tabela na conta da equipe ainda precisam ser
 conferidos pela equipe após configurar o `.env`; esses testes não foram declarados como feitos.
+
+### Revisão de 20/10/2026
+
+Foram estudados os materiais de `aulav01` a `aulav08` e das atividades anteriores.
+A organização existente foi preservada: funções, entidade `Evento`, DAO,
+SQL com binds, Flask/Jinja e `requests`, sem novas bibliotecas.
+
+- Corrigido o tratamento de falhas no `rollback` e no fechamento dos recursos,
+  para que uma conexão perdida não substitua a mensagem da operação.
+- Corrigida a identificação do JSON inválido retornado pela API de CEP.
+- 33 testes automáticos aprovados, sendo 9 novos. Resultado em
+  `evidencias/testes-2026-10-20.txt`, com banco e chamadas HTTP simulados.
+
+O `.env` continua sem os dados de acesso ao Oracle. Por decisão do responsável,
+esta revisão prosseguiu sem usar o banco real. Não foi gerado um `eventtech.json`
+fictício para substituir o arquivo final do banco.
+
+## Conferência final com Oracle
+
+1. Preencher a conta no `.env` local e conferir a tabela, sem divulgar a senha.
+2. Iniciar o sistema, cadastrar três eventos de teste com IDs disponíveis e
+   conferir listagem, consulta individual e rejeição de ID duplicado.
+3. Alterar um evento, cancelar uma exclusão e depois confirmar a exclusão.
+4. Na listagem, usar **Baixar JSON** para salvar o `eventtech.json` atualizado
+   e incluí-lo na entrega, junto às evidências do teste real. O arquivo exportado
+   fica ignorado no Git; não publicar dados pessoais sem revisão.
+
+## Pontos para estudar na apresentação
+
+- `montar_evento`, em `App.py`: transforma e valida os campos antes de criar o objeto.
+- `Evento.py`: representa um evento; `para_dict` converte datas e valores para JSON.
+- `EventoDAO.py`: executa o SQL. Os binds separam valores do comando;
+  `commit` confirma a transação e `rollback` tenta desfazê-la quando ocorre erro.
+- `EnderecoAPI.py`: faz o GET do ViaCEP, lê JSON e trata timeout, HTTP e conteúdo inválido.
+- Os templates Jinja recebem dados das rotas e montam os formulários e a listagem.
+- Os mocks permitem testar falhas sem alterar o Oracle, mas não comprovam a conexão real.
