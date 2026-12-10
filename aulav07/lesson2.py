@@ -1,10 +1,15 @@
 # Importação das bibliotecas necessárias para mexer no OracleDB e pega suas informaões 
+import os
 import oracledb
 import pandas as pd
 
 # Credenciais do OracleDB
-usuario = "rm570933"
-senha = "200308"
+usuario = os.getenv("ORACLE_USER", "").strip()
+senha = os.getenv("ORACLE_PASSWORD", "")
+
+if not usuario or not senha:
+    raise RuntimeError("Configure ORACLE_USER e ORACLE_PASSWORD no ambiente antes de executar.")
+
 host = "oracle.fiap.com.br"
 porta = 1521
 service_name = "ORCL"

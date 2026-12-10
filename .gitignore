@@ -1,0 +1,10 @@
+# Credenciais locais em qualquer pasta do repositorio.
+.env
+.env.*
+!.env.example
+
+# Ambiente Python e arquivos gerados.
+.venv/
+venv/
+__pycache__/
+*.pyc

@@ -21,8 +21,10 @@ Ele prepara o ambiente isolado e, se faltar, cria o `.env` a partir do exemplo.
 Preencha `ORACLE_USER` e `ORACLE_PASSWORD` no seu `.env`, com a sua conta Oracle.
 Não envie esse arquivo para o GitHub nem compartilhe a senha.
 
-Se a senha que estava no código anterior era real, troque-a no Oracle:
-remover do arquivo atual não remove o valor do histórico antigo do Git.
+Uma credencial Oracle foi publicada em versões antigas deste repositório.
+Ela foi retirada dos arquivos atuais, mas continua no histórico do Git.
+O titular da conta deve trocar a senha no Oracle. Esta correção do código
+não revoga a senha antiga e não comprova que ela já foi trocada.
 
 Se a tabela EVENTOS ainda não existe, execute `script.sql` na sua conta Oracle.
 Não execute esse script novamente sobre uma tabela já existente.

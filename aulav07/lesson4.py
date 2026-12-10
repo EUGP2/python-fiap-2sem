@@ -1,10 +1,15 @@
+import os
 from flask import Flask, request, redirect, url_for, render_template_string
 import oracledb
 # ============================================================
 # CONFIGURAÇÕES DO ORACLE
 # ============================================================
-USUARIO = "rm570933"
-SENHA = "200308"
+USUARIO = os.getenv("ORACLE_USER", "").strip()
+SENHA = os.getenv("ORACLE_PASSWORD", "")
+
+if not USUARIO or not SENHA:
+    raise RuntimeError("Configure ORACLE_USER e ORACLE_PASSWORD no ambiente antes de executar.")
+
 HOST = "oracle.fiap.com.br"
 PORTA = 1521
 SERVICE_NAME = "ORCL"

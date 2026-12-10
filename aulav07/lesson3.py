@@ -2,10 +2,15 @@
 # CÓDIGO DA LESSON2.PY COMPLETO
 # =============================
 
+import os
 import json
 import oracledb
-USUARIO = "rm570933"
-SENHA = "200308"
+USUARIO = os.getenv("ORACLE_USER", "").strip()
+SENHA = os.getenv("ORACLE_PASSWORD", "")
+
+if not USUARIO or not SENHA:
+    raise RuntimeError("Configure ORACLE_USER e ORACLE_PASSWORD no ambiente antes de executar.")
+
 HOST = "oracle.fiap.com.br"
 PORTA = 1521
 SERVICE_NAME = "ORCL"
